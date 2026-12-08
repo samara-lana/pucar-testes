@@ -4,20 +4,21 @@ function soDigitos(valor) {
   return String(valor == null ? '' : valor).replace(/\D/g, '');
 }
 
+// Calcula um digito verificador do CPF a partir dos primeiros `quantidade` digitos
+// (9 para o primeiro digito, 10 para o segundo). Os pesos vao de quantidade+1 ate 2.
+function digitoVerificador(digitos, quantidade) {
+  let soma = 0;
+  for (let i = 0; i < quantidade; i++) soma += Number(digitos[i]) * (quantidade + 1 - i);
+  const resto = (soma * 10) % 11;
+  return resto === 10 ? 0 : resto;
+}
+
 // CPF valido: 11 digitos com os dois digitos verificadores corretos.
 function validarCpf(cpf) {
   const c = soDigitos(cpf);
   if (c.length !== 11 || /^(\d)\1{10}$/.test(c)) return false;
-  let soma = 0;
-  for (let i = 0; i < 9; i++) soma += Number(c[i]) * (10 - i);
-  let dig = (soma * 10) % 11;
-  if (dig === 10) dig = 0;
-  if (dig !== Number(c[9])) return false;
-  soma = 0;
-  for (let i = 0; i < 10; i++) soma += Number(c[i]) * (11 - i);
-  dig = (soma * 10) % 11;
-  if (dig === 10) dig = 0;
-  return dig === Number(c[10]);
+  return digitoVerificador(c, 9) === Number(c[9])
+    && digitoVerificador(c, 10) === Number(c[10]);
 }
 
 // Telefone brasileiro: DDD + numero, totalizando 10 (fixo) ou 11 (celular) digitos.
