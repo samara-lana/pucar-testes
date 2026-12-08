@@ -27,6 +27,38 @@ function temVaga(est, tipo) {
   return est.ocupacao_carros < est.capacidade_carros;
 }
 
+// Regras de toda entrada: o estacionamento existe, respeita a exclusividade de
+// professores, a placa nao esta no patio e ha vaga para o tipo do veiculo.
+// Devolve { est } quando a entrada pode ser feita, ou { status, erro } quando nao.
+async function conferirEntrada({ placa, estacionamentoId, tipoVeiculo, ehProfessor }) {
+  const est = await Estacionamento.findByPk(estacionamentoId);
+  if (!est) return { status: 404, erro: 'Estacionamento nao encontrado.' };
+  if (est.somente_professores && !ehProfessor) {
+    return { status: 403, erro: 'Este estacionamento e exclusivo para professores.' };
+  }
+  const ativo = await Registro.findOne({ where: { placa, status: 'ativo' } });
+  if (ativo) return { status: 409, erro: 'Este veiculo ja possui uma entrada ativa.' };
+  if (!temVaga(est, tipoVeiculo)) {
+    return { status: 409, erro: `Nao ha vagas de ${tipoVeiculo} neste estacionamento.` };
+  }
+  return { est };
+}
+
+// Cria o registro de entrada ativo e ocupa uma vaga do tipo do veiculo (RF-005/RF-006).
+async function ocuparVaga(est, dadosDoRegistro) {
+  const agora = new Date();
+  const registro = await Registro.create({
+    estacionamentoId: est.id,
+    data: agora.toISOString().slice(0, 10),
+    horario_entrada: agora,
+    status: 'ativo',
+    ...dadosDoRegistro,
+  });
+  if (dadosDoRegistro.tipo_veiculo === 'moto') est.ocupacao_motos += 1; else est.ocupacao_carros += 1;
+  await est.save();
+  return registro;
+}
+
 // RF-004: registra a entrada de um veiculo de usuario cadastrado.
 async function registrarEntrada(req, res) {
   try {
@@ -36,45 +68,24 @@ async function registrarEntrada(req, res) {
       return res.status(400).json({ erro: 'Placa e estacionamento sao obrigatorios.' });
     }
 
-    // RF-003: validar veiculo e usuario autorizados
+    // RF-003: so entra veiculo cadastrado e com dono
     const veiculo = await Veiculo.findByPk(placa, { include: [{ model: Usuario, as: 'dono' }] });
     if (!veiculo || !veiculo.dono) {
       return res.status(404).json({ erro: 'Veiculo nao cadastrado. Acesso nao autorizado.' });
     }
-    const est = await Estacionamento.findByPk(estacionamentoId);
-    if (!est) return res.status(404).json({ erro: 'Estacionamento nao encontrado.' });
 
-    // Regra do Estacionamento exclusivo de professores
-    if (est.somente_professores && veiculo.dono.tipo !== 'professor') {
-      return res.status(403).json({ erro: 'Este estacionamento e exclusivo para professores.' });
-    }
+    const { est, status, erro } = await conferirEntrada({
+      placa, estacionamentoId, tipoVeiculo: veiculo.tipo, ehProfessor: veiculo.dono.tipo === 'professor',
+    });
+    if (erro) return res.status(status).json({ erro });
 
-    // Impede mais de uma entrada ativa para a mesma placa
-    const ativo = await Registro.findOne({ where: { placa, status: 'ativo' } });
-    if (ativo) {
-      return res.status(409).json({ erro: 'Este veiculo ja possui uma entrada ativa.' });
-    }
-
-    if (!temVaga(est, veiculo.tipo)) {
-      return res.status(409).json({ erro: `Nao ha vagas de ${veiculo.tipo} neste estacionamento.` });
-    }
-
-    const agora = new Date();
-    const registro = await Registro.create({
-      estacionamentoId: est.id,
-      data: agora.toISOString().slice(0, 10),
-      horario_entrada: agora,
-      tipo_veiculo: veiculo.tipo,
+    const registro = await ocuparVaga(est, {
       placa,
+      tipo_veiculo: veiculo.tipo,
       usuarioId: veiculo.dono.id,
       is_visitante: false,
       porteiroId: req.usuario.id,
-      status: 'ativo',
     });
-
-    // Atualiza ocupacao automaticamente (RF-005/RF-006)
-    if (veiculo.tipo === 'moto') est.ocupacao_motos += 1; else est.ocupacao_carros += 1;
-    await est.save();
 
     await registrarLog(req.usuario.id, 'ENTRADA', `Entrada placa ${placa} no estacionamento ${est.nome}.`);
     return res.status(201).json({ registro });
