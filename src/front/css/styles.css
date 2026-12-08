@@ -1,0 +1,243 @@
+/* Paleta PuCar (docs/05-Template-padrao.md) */
+:root {
+  --pucar-principal: #00A19D;
+  --pucar-principal-escuro: #008680;
+  --pucar-aviso: #B0E6E6;
+  --pucar-texto: #212121;
+  --pucar-bg: #FFFFFF;
+  --pucar-remover: #FF383C;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  color: var(--pucar-texto);
+  background: #f4f7f7;
+  /* espaco para header fixo e footer fixo */
+  padding-bottom: 76px;
+}
+
+a { color: var(--pucar-principal); }
+
+/* ---------- Header ---------- */
+.pucar-header {
+  background: var(--pucar-principal);
+  color: #fff;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  box-shadow: 0 2px 6px rgba(0,0,0,.12);
+}
+.pucar-header .voltar {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1.4rem;
+  cursor: pointer;
+  line-height: 1;
+}
+.pucar-header h1 {
+  font-size: 1.15rem;
+  margin: 0;
+  font-weight: 600;
+  flex: 1;
+}
+.pucar-header .logout {
+  background: rgba(255,255,255,.18);
+  border: none;
+  color: #fff;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: .8rem;
+  cursor: pointer;
+}
+
+/* ---------- Conteudo ---------- */
+.pucar-conteudo {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 16px 24px;
+}
+
+/* ---------- Cards ---------- */
+.card-pucar {
+  background: #fff;
+  border-radius: 14px;
+  border: none;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  margin-bottom: 16px;
+}
+.card-aviso {
+  background: var(--pucar-aviso);
+  border: none;
+}
+
+/* ---------- Botoes ---------- */
+.btn-pucar {
+  background: var(--pucar-principal);
+  border-color: var(--pucar-principal);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-pucar:hover { background: var(--pucar-principal-escuro); border-color: var(--pucar-principal-escuro); color:#fff; }
+.btn-outline-pucar {
+  border: 1px solid var(--pucar-principal);
+  color: var(--pucar-principal);
+  background: #fff;
+  font-weight: 600;
+}
+.btn-outline-pucar:hover { background: var(--pucar-principal); color:#fff; }
+.btn-remover { background: var(--pucar-remover); border-color: var(--pucar-remover); color:#fff; }
+.btn-remover:hover { filter: brightness(.92); color:#fff; }
+
+.text-pucar { color: var(--pucar-principal); }
+.link-pucar { color: var(--pucar-principal); cursor: pointer; text-decoration: underline; }
+
+label { font-weight: 600; font-size: .9rem; }
+.form-control:focus, .form-select:focus {
+  border-color: var(--pucar-principal);
+  box-shadow: 0 0 0 .15rem rgba(0,161,157,.25);
+}
+
+/* ---------- Telas de autenticacao ---------- */
+.auth-wrap {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.1);
+  padding: 28px 24px;
+}
+.auth-logo { display:block; margin: 0 auto 14px; height: 64px; }
+.auth-titulo { text-align:center; color: var(--pucar-principal); font-weight: 700; margin-bottom: 18px; }
+
+/* ---------- Vagas ---------- */
+.vaga-numero { font-size: 2rem; font-weight: 700; line-height: 1; }
+.vaga-label { font-size: .8rem; color: #555; }
+.badge-prof { background: var(--pucar-principal); }
+.lotado { color: var(--pucar-remover); font-weight: 700; }
+
+/* ---------- Footer com grid de icones ---------- */
+.pucar-footer {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--pucar-principal);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 10px 4px;
+  z-index: 1020;
+  box-shadow: 0 -2px 6px rgba(0,0,0,.12);
+}
+.pucar-footer a {
+  color: rgba(255,255,255,.8);
+  text-align: center;
+  text-decoration: none;
+  font-size: .68rem;
+  flex: 1;
+}
+.pucar-footer a .icone { font-size: 1.25rem; display:block; }
+.pucar-footer a.ativo { color: #fff; }
+.pucar-footer a.ativo .icone {
+  background: #fff;
+  color: var(--pucar-principal);
+  border-radius: 12px;
+  padding: 4px 0;
+  margin: -2px 8px 2px;
+}
+
+/* mensagens */
+.alerta-pucar { border-radius: 10px; }
+.tabela-historico td, .tabela-historico th { font-size: .85rem; }
+
+/* ============================================================
+   Desktop (telas largas): visual de site.
+   No celular (telas estreitas) continua com cara de app, usando
+   os estilos acima. Tudo daqui pra baixo so vale a partir de 768px.
+   ============================================================ */
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Cabecalho vira uma barra de topo, com o conteudo alinhado ao centro */
+  .pucar-header {
+    order: 0;
+    position: static;
+    padding: 16px max(24px, calc((100% - 1080px) / 2));
+  }
+  .pucar-header h1 { font-size: 1.35rem; }
+
+  /* O rodape de icones vira a barra de navegacao no topo (logo abaixo do header) */
+  .pucar-footer {
+    order: 1;
+    position: static;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 8px max(24px, calc((100% - 1080px) / 2));
+    background: var(--pucar-principal-escuro);
+    box-shadow: 0 2px 6px rgba(0,0,0,.12);
+  }
+  .pucar-footer a {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .9rem;
+    padding: 8px 16px;
+    border-radius: 8px;
+  }
+  .pucar-footer a .icone { display: inline; font-size: 1rem; }
+  .pucar-footer a:hover { background: rgba(255,255,255,.14); color: #fff; }
+  .pucar-footer a.ativo { background: #fff; color: var(--pucar-principal); }
+  .pucar-footer a.ativo .icone { background: none; color: inherit; padding: 0; margin: 0; border-radius: 0; }
+
+  /* Conteudo mais largo, ocupando a pagina como um site */
+  .pucar-conteudo {
+    order: 2;
+    flex: 1;
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px 24px 40px;
+  }
+
+  /* Listas de cards (vagas, historico) em grade de varias colunas */
+  #lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  #lista .card-pucar { margin-bottom: 0; height: 100%; }
+}
+
+/* Cards de portaria com a mesma altura e conteudo distribuido (vagas no rodape) */
+#lista .card-pucar {
+  display: flex;
+  flex-direction: column;
+}
+#lista .card-pucar .row.g-2 { margin-top: auto; }
+
+/* Telas bem largas: limita a grade de vagas a um numero confortavel de colunas */
+@media (min-width: 1200px) {
+  #lista { grid-template-columns: repeat(3, 1fr); }
+}
