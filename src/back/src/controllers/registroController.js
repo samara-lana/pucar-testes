@@ -95,18 +95,25 @@ async function registrarEntrada(req, res) {
   }
 }
 
+// Lista os campos obrigatorios da entrada de visitante que vieram vazios.
+function camposFaltandoVisitante(placa, { estacionamentoId, tipo_veiculo, nome, telefone }) {
+  const obrigatorios = {
+    placa,
+    estacionamento: estacionamentoId,
+    'tipo do veiculo': tipo_veiculo,
+    nome: nome && nome.trim(),
+    telefone: telefone && telefone.trim(),
+  };
+  return Object.keys(obrigatorios).filter((campo) => !obrigatorios[campo]);
+}
+
 // Registra a entrada de um visitante (sem conta), com dados informados na hora.
 async function registrarEntradaVisitante(req, res) {
   try {
     const placa = normalizarPlaca(req.body.placa);
     const { estacionamentoId, tipo_veiculo, nome, cpf, email, telefone } = req.body;
 
-    const faltando = [];
-    if (!placa) faltando.push('placa');
-    if (!estacionamentoId) faltando.push('estacionamento');
-    if (!tipo_veiculo) faltando.push('tipo do veiculo');
-    if (!nome || !nome.trim()) faltando.push('nome');
-    if (!telefone || !telefone.trim()) faltando.push('telefone');
+    const faltando = camposFaltandoVisitante(placa, req.body);
     if (faltando.length) {
       return res.status(400).json({ erro: `Preencha os campos obrigatorios: ${faltando.join(', ')}.` });
     }
@@ -115,29 +122,19 @@ async function registrarEntradaVisitante(req, res) {
     }
 
     // Placa de usuario cadastrado nao entra como visitante.
-    const veiculoCadastrado = await Veiculo.findByPk(placa);
-    if (veiculoCadastrado) {
+    if (await Veiculo.findByPk(placa)) {
       return res.status(409).json({ erro: 'Placa ja cadastrada para um usuario, use o registro de entrada e saida acima.' });
     }
 
-    const est = await Estacionamento.findByPk(estacionamentoId);
-    if (!est) return res.status(404).json({ erro: 'Estacionamento nao encontrado.' });
-    if (est.somente_professores) {
-      return res.status(403).json({ erro: 'Este estacionamento e exclusivo para professores.' });
-    }
-    const ativo = await Registro.findOne({ where: { placa, status: 'ativo' } });
-    if (ativo) return res.status(409).json({ erro: 'Este veiculo ja possui uma entrada ativa.' });
-    if (!temVaga(est, tipo_veiculo)) {
-      return res.status(409).json({ erro: `Nao ha vagas de ${tipo_veiculo} neste estacionamento.` });
-    }
+    // Visitante nunca entra no estacionamento exclusivo de professores.
+    const { est, status, erro } = await conferirEntrada({
+      placa, estacionamentoId, tipoVeiculo: tipo_veiculo, ehProfessor: false,
+    });
+    if (erro) return res.status(status).json({ erro });
 
-    const agora = new Date();
-    const registro = await Registro.create({
-      estacionamentoId: est.id,
-      data: agora.toISOString().slice(0, 10),
-      horario_entrada: agora,
-      tipo_veiculo,
+    const registro = await ocuparVaga(est, {
       placa,
+      tipo_veiculo,
       usuarioId: null,
       is_visitante: true,
       visitante_nome: nome,
@@ -145,10 +142,7 @@ async function registrarEntradaVisitante(req, res) {
       visitante_email: email,
       visitante_telefone: telefone,
       porteiroId: req.usuario.id,
-      status: 'ativo',
     });
-    if (tipo_veiculo === 'moto') est.ocupacao_motos += 1; else est.ocupacao_carros += 1;
-    await est.save();
     await registrarLog(req.usuario.id, 'ENTRADA_VISITANTE', `Entrada visitante placa ${placa}.`);
     return res.status(201).json({ registro });
   } catch (e) {
