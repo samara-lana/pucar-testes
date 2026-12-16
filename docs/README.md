@@ -1,6 +1,10 @@
-Esta pasta contém os arquivos usados para execução, as refatoroações bem como o relatório final dos testes e o vídeo de apresentação
+# Documentação de testes e manutenção — PuCar
 
-## Materiais complementares
+Esta pasta reúne os documentos e as evidências produzidos durante o trabalho final da disciplina de **Teste e Manutenção de Software**, contemplando a execução dos testes, as refatorações realizadas no sistema e os materiais de apresentação do projeto.
 
-- [Plano de testes — PuCar (PDF)](Plano%20de%20Testes%20-%20PuCar.pdf)
-- [Vídeo de apresentação — PuCar (MP4)](V%C3%ADdeo%20-%20PuCar.mp4)
+## Conteúdo da documentação
+
+- 📂 **[Evidências de execução](https://github.com/samara-lana/pucar-testes/tree/main/docs/execucao):** resultados dos testes unitários e funcionais automatizados.
+- 📂 **[Refatorações](https://github.com/samara-lana/pucar-testes/tree/main/docs/refatoracoes):** registros comparativos do código antes e após as melhorias implementadas.
+- 📄 **[Plano de testes](Plano%20de%20Testes%20-%20PuCar.pdf):** documentação dos cenários, estratégias e resultados dos testes.
+- 🎬 **[Vídeo de apresentação](V%C3%ADdeo%20-%20PuCar.mp4):** demonstração dos testes e das atividades desenvolvidas.
